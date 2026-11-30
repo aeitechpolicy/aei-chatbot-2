@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import MessageList from './MessageList';
 import LegacyMessageList from './LegacyMessageList';
 import RelatedNews from './RelatedNews';
+import AeiTechFeed from './AeiTechFeed';
 import { ModeChoice, FollowTopicDialog } from './ResearchFlow';
 import { Send, Bell } from 'lucide-react';
 import { API_BASE_URL, apiFetch, chatEndpoint } from '../utils/api';
@@ -10,6 +11,7 @@ import '../styles/ChatInterface.css';
 
 const ChatInterface = ({ 
   active,
+  theme = 'light',
   web = false,
   webScope = 'web',
   onModeChoice,
@@ -316,7 +318,7 @@ const ChatInterface = ({
           </p>
         )}
       </form>
-      {home && active && <RelatedNews />}
+      {home && active && <><RelatedNews /><AeiTechFeed theme={theme} /></>}
     </div>
   );
 };

@@ -69,7 +69,7 @@ test('a short technical-debt question does not fill its evidence list with stude
   const result=await engine.search({query:'Technical debt',fullTextOnly:true,limit:6});
   assert.equal(result.articles.length,2);assert.ok(result.articles.every(x=>x.title!=='The trades and student debt'));
   const prompt=researchPrompt('General',prepareSources(result.articles),false,false,{shortTopic:true});
-  assert.match(prompt,/plain-English definition/);assert.match(prompt,/100–150 words/);
+  assert.match(prompt,/plain-English definition/);assert.match(prompt,/80–130 words/);
   assert.match(prompt,/with its own source ID/);assert.match(prompt,/Do not put quotation marks around the definition/);
   assert.match(prompt,/Exclude dollar amounts, percentages/);
 });
@@ -480,4 +480,10 @@ test('a contextual follow-up excludes evidence that lacks the earlier policy top
  const {engine}=await archive(t,[{...entries[0],title:'Broadband and rural clinics',body:'Broadband projects affect remote clinics by changing connectivity and service delivery.'},{...entries[1],title:'Remote clinic staffing',body:'Remote clinics need staffing and flexible work schedules.'}]);
  const result=await engine.search({query:'Which barriers slow rural broadband projects? What might that mean for remote clinics?',fullTextOnly:true,contextTerms:['broadband','project']});
  assert.deepEqual(result.articles.map(x=>x.title),['Broadband and rural clinics']);
+});
+
+test('follow-ups cannot repeat an asked question with different punctuation or casing',()=>{
+ const {parseFollowUps}=require('../utils/sourceContext');
+ const result=parseFollowUps('A cited finding [S1].\nFOLLOW_UP: What about freight—costs?\nFOLLOW_UP: What changed in 2025?\nFOLLOW_UP: What changed in 2026?', ['WHAT ABOUT FREIGHT COSTS?','What changed in 2025?']);
+ assert.deepEqual(result.followUps,['What changed in 2026?']);assert.equal(result.content,'A cited finding [S1].');
 });
