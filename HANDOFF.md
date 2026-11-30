@@ -1,5 +1,16 @@
 # Maintainer handoff
 
+## Focused answers and optional AEI tech feed — November 29, 2026
+
+This update ports the November 26 local demonstration’s response style into the real model prompts: ordinary answers default to 80–140 words with a direct opening and two or three focused points. Explicit requests for detail and selected-scholar coverage can exceed that range. Existing citation validation, source-only fallback, speaker attribution, model settings, privacy settings, authentication, spending controls, and stored histories remain in force. The prepared local answers and automatic local-demo sign-in are not deployed.
+
+Article Chat clarification uses distinct publication titles from the actual matching library results when at least two are available. Other directions stay within the current topic and selected mode; an online direction does not claim that a paid search has already run. Clear questions and contextual follow-ups still proceed directly. Choosing a direction prepares the question; Send remains separate. No new model or search request is introduced for clarification. Follow-up generation is instructed to continue the same topic; punctuation/case normalization prevents repeating a question already asked.
+
+The home page includes an opt-in @AEItech panel after related news. X currently rate-limits the public timeline in this test environment (HTTP 429), so a working external account link and a neutral unavailable state are part of the feature; rendered posts are not guaranteed. No X API key or new hosting service is needed. `/integrations/aei-tech` serves only a fixed public widget page from the backend origin. The frontend refuses a same-origin embed, does not pass its bearer token or chat content to the frame, verifies both source window and origin for status messages, and does not load the frame before an explicit click. The wrapper’s content policy permits X resources and only configured frontend origins as frame parents. Private `/api` and staff-only routes remain protected.
+
+Validation: 202 backend checks and 56 frontend checks passed; the production build compiled successfully. No new Latest updates or What’s new announcement content is included. Model-answer quality must still be checked by a maintainer; validation uses fixtures and no paid live AI/search requests.
+
+
 Announcement approval: Check with Evans before adding new content to Latest updates or other release-announcement screens. Implementing a feature does not authorize announcing it there. The current answer-first reading changes must not be added to Latest updates; the authorized notice edit removes the fourth page and the scope strip only.
 
 ## Answer-first reading and multi-mode clarification — November 19, 2026

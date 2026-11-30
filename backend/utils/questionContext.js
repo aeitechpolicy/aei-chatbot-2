@@ -33,9 +33,23 @@ function clarificationFor(message, sources, hasContext, {mode='archive',webScope
     ['Policy arguments and tradeoffs',`Explain the policy arguments and tradeoffs about ${topic} in the selected scholars’ work.`],
     ['Concrete examples and evidence',`Explain concrete examples and evidence about ${topic} in the selected scholars’ work.`]
   ];
-  return {question:'Which direction would be most useful?',originalQuestion:message,mode,webScope,topic,
-    options:choices.map(([label,question])=>({label,question})),
-    leads:sources.slice(0,2).map(source=>source.title).filter(Boolean)};
+  // Use the current search results as concrete directions. No additional model or web call.
+  const leads = [...new Set(sources.filter(source => source.fullText !== false)
+    .map(source => String(source.title || '').replace(/\s+/g, ' ').trim()).filter(Boolean))].slice(0,3);
+  const shortTopic = topic.length > 70 ? topic.slice(0,67).trimEnd() + '…' : topic;
+  let options = choices.map(([label,question])=>({label: `${label}: ${shortTopic}`,question}));
+  if (mode === 'archive' && leads.length >= 2) {
+    options = leads.map(title => ({
+      label: title.length > 110 ? title.slice(0,107).trimEnd() + '…' : title,
+      question: `What does the publication “${title}” say about ${topic}?`
+    }));
+    if (options.length < 3) options.push({label:`Main ideas across the matching articles`,
+      question:`Summarize the supported main ideas about ${topic} across the matching articles, noting differences and limits.`});
+  }
+  return {question: mode === 'web' ? `Which angle on ${shortTopic} should the online search cover?`
+      : mode === 'compare' ? `Which part of ${shortTopic} should the comparison focus on?`
+      : `Which part of ${shortTopic} should the answer cover?`,
+    originalQuestion:message,mode,webScope,topic,options,leads};
 }
 
 module.exports = { resolveQuestion, clarificationFor };

@@ -39,3 +39,20 @@ test('fresh and expanded AEI questions use the same topic query',()=>{
  assert.equal(aeiSearchQuery(question),aeiSearchQuery('Find other AEI perspectives on this question: '+question));
  assert.doesNotMatch(aeiSearchQuery(question),/aei|scholar|written|perspective/);
 });
+
+test('library clarification uses distinct matching publication titles rather than unrelated topic suggestions',()=>{
+ const sources=[{title:'City freight access and loading zones',fullText:true},{title:'Costs of freight delivery windows',fullText:true},{title:'City freight access and loading zones',fullText:true},{title:'An incomplete catalog entry',fullText:false}];
+ const reply=clarificationFor('Regional freight policy',sources,false);
+ assert.match(reply.question,/Regional freight policy/);assert.equal(reply.options.length,3);
+ assert.equal(reply.options[0].label,sources[0].title);assert.equal(reply.options[1].label,sources[1].title);
+ assert.ok(reply.options.every(option=>option.question.includes('Regional freight policy')));
+ assert.ok(reply.options.every(option=>!option.question.includes('incomplete catalog')));
+});
+test('comparison and web clarification stay in the topic without claiming online search results',()=>{
+ for(const mode of ['compare','web']){
+  const reply=clarificationFor('Regional freight policy',[{title:'A matching library article'}],false,{mode,webScope:'aei'});
+  assert.ok(reply.options.every(option=>option.label.includes('Regional freight policy')));
+  assert.ok(reply.options.every(option=>option.question.includes('Regional freight policy')));
+  if(mode==='web')assert.ok(reply.options.every(option=>!option.question.includes('A matching library article')));
+ }
+});

@@ -9,6 +9,7 @@ const createResearchRouter = require('./routes/research');
 const createInboxRouter = require('./routes/inbox');
 const ChatManager = require('./utils/chatManager');
 const { createWebSearch } = require('./utils/webSearch');
+const { feedDocument, feedSecurityPolicy } = require('./utils/aeiTechFeed');
 
 function createApp(options = {}) {
 const env = options.env || process.env;
@@ -23,6 +24,14 @@ app.use(cors({ origin: origins, allowedHeaders: ['Content-Type', 'Authorization'
 app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK' }));
+// This public page contains only a fixed public X profile. All private API routes stay authenticated.
+app.get('/integrations/aei-tech', (req, res) => {
+  res.set('Content-Security-Policy', feedSecurityPolicy(origins));
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Robots-Tag', 'noindex');
+  res.type('html').send(feedDocument(req.query.theme));
+});
 app.post('/api/auth/login', express.json({ limit: '2kb' }), (req, res) => {
   try { res.json(pilot.login(req.body.account, req.body.password, req.ip)); }
   catch (error) { res.status(error.status || 503).json({ error: error.message, code: error.code || 'login_setup' }); }

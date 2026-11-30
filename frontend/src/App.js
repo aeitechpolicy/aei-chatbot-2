@@ -268,7 +268,7 @@ function PrivateApp({ session }) {
     onSelectChat: handleSelectChat, onDeleteChat: handleDeleteChat, onCollapse: handleSidebarCollapse,
   };
 
-  const chat = <ChatInterface webScope={webScope} onTopicSaved={loadTopics} onModeChoice={scope=>{if(loading)return;setCurrentView(scope==='library'?'chat':'web');if(scope!=='library')setWebScope(scope);}} key={chatDraft.version} active={chatView} web={currentView === 'web'} comparisonMode={currentView === 'compare'}
+  const chat = <ChatInterface theme={theme} webScope={webScope} onTopicSaved={loadTopics} onModeChoice={scope=>{if(loading)return;setCurrentView(scope==='library'?'chat':'web');if(scope!=='library')setWebScope(scope);}} key={chatDraft.version} active={chatView} web={currentView === 'web'} comparisonMode={currentView === 'compare'}
     legacy={legacy} hideUsage={isDemo} allowModelTest={session.user.id === 'owner'} chatId={currentChatId} initialQuestion={chatDraft.question}
     draftScope={chatScope} onScopeChange={setChatScope} loading={loading} onSendMessage={handleSendMessage} />;
 

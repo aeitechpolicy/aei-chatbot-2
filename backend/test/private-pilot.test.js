@@ -642,3 +642,12 @@ test('ordinary demo answers use low-effort Muse with sufficient output and model
   assert.ok(!row.price_source.includes('Stale GLM'));
   assert.equal((await f.request('/api/usage', { token })).status, 403);
 });
+
+test('the public X wrapper exposes no private data and leaves chat routes authenticated',async t=>{
+ const f=await fixture(t,{env:{CHATBOT_ALLOWED_ORIGINS:'https://frontend.example'}});
+ const response=await f.request('/integrations/aei-tech?theme=dark');assert.equal(response.status,200);
+ assert.match(response.headers.get('content-security-policy'),/frame-ancestors https:\/\/frontend.example;/);
+ assert.equal(response.headers.get('referrer-policy'),'no-referrer');
+ const html=await response.text();assert.match(html,/data-theme="dark"/);assert.doesNotMatch(html,/test-only-intern|Bearer|api\/chat/);
+ assert.equal((await f.request('/api/chat/history')).status,401);assert.equal(f.calls(),0);
+});

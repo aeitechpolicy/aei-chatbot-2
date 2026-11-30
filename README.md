@@ -1,5 +1,10 @@
 # AEI research chatbot
 
+
+The November 29 update makes ordinary research answers more focused and offers clarification directions from matching article titles. Clear questions still proceed directly. Follow-up suggestions stay on topic and filter repeated questions.
+
+The Article Chat home page also offers **AEI tech on X**. Select **Load feed** to request the public @AEItech timeline; the account link remains available when X cannot serve its widget. This uses no AI model request and requires no new API key. The widget runs on the backend’s separate origin and receives no chat session or conversation content.
+
 ## Answer-first research flow — November 19, 2026
 
 New responses open at the beginning. Suggested follow-ups and research choices appear after the latest answer has come into view. Short/open-ended topics can be narrowed with a three-choice question card, a custom reply or Skip clarification in Article Chat, Compare Scholars and AEI + Web. Clarification runs before paid requests; the prepared question still requires Send. Clear questions normally proceed directly.

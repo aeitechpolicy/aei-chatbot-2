@@ -1,5 +1,15 @@
 # Validation record
 
+
+## Focused answers and optional AEI tech feed — November 29, 2026
+
+- Backend: 202 tests passed, zero failures. Includes actual-result clarification, cross-mode topic scope, punctuation-normalized repeat filtering, source validation, private history/account isolation, public widget-only route, and unchanged authentication on private APIs.
+- Frontend: 56 tests passed across twelve suites. New feed checks cover no iframe before a click, a theme-only iframe URL without session data, a link fallback on timeout, source-window/origin verification for ready messages, and refusal to load a same-origin third-party wrapper.
+- Production build: compiled successfully with the existing Render API origin and no dependency or lockfile changes. The website and backend retain their normal separate deployment origins.
+- External availability: the public X timeline returned HTTP 429 in the test environment. The embed’s availability is therefore not claimed; the profile link and neutral fallback are deliberate. The account is fixed to @AEItech, as linked from AEI’s technology policy page.
+- Clarification remains deterministic and happens before a model or web-search request. Prompt instructions request shorter, more focused answers; actual live-model quality still requires a maintainer’s review. No paid live model/search requests were sent for this release.
+- No product Latest updates, What’s new, or walkthrough announcement text was added. No credentials, model choices, hosting plans, collection data, or existing private chats were changed.
+
 ## Answer-first reading and multi-mode clarification — November 20, 2026
 
 - Backend: 196 tests passed, zero failures. Covers clarification in Article Chat, Compare Scholars and AEI + Web before any model or search call, fresh/expanded AEI topic-query normalization, publisher date provenance and existing authentication/spending/isolation checks.
