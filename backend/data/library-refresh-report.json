@@ -1,9 +1,9 @@
 {
-  "startedAt": "2026-11-23T20:04:12.378Z",
-  "checkedAt": "2026-11-23T20:04:12.622Z",
+  "startedAt": "2026-12-07T21:41:05.441Z",
+  "checkedAt": "2026-12-07T21:41:05.767Z",
   "complete": false,
   "canPublishSources": false,
-  "runUrl": "https://github.com/aeitechpolicy/aei-chatbot-2/actions/runs/45255058831",
+  "runUrl": "https://github.com/aeitechpolicy/aei-chatbot-2/actions/runs/47925520009",
   "stages": {
     "harvest": "failure",
     "match": "skipped",
