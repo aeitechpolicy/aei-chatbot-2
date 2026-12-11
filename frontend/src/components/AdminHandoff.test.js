@@ -45,3 +45,18 @@ test('AI onboarding export includes the teaching prompt and technical reference 
   expect(text).toContain('Attach the relevant current source files separately.');
   expect(text).not.toContain('synthetic-private-setting');
 });
+
+
+test('the Admin guide launches isolated interactive practice and closing returns to the guide', async () => {
+  apiFetch.mockResolvedValue({ ok: true, json: async () => ({ title: 'Admin guide', updatedAt: 'December 11, 2026', summary: 'Maintainer context.', sections: [{ id: 'start', title: 'Start here', blocks: [] }, { id: 'sample-walkthrough', title: 'Sample walkthrough', blocks: [] }], changes: [] }) });
+  render(<AdminHandoff onOpenFeedback={jest.fn()} />);
+  await screen.findByRole('button', { name: 'Start Admin walkthrough' });
+  fireEvent.click(screen.getByRole('button', { name: 'Start Admin walkthrough' }));
+  expect(screen.getByRole('dialog', { name: 'Practice the Admin workflow' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Close Admin walkthrough' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sample walkthrough', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start guided practice' }));
+  expect(screen.getByRole('heading', { name: 'Open a report', exact: true })).toBeVisible();
+  expect(apiFetch).toHaveBeenCalledTimes(1);
+});
