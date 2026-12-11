@@ -1,3 +1,12 @@
+## December 11, 2026 technical handoff and AI onboarding follow-up
+
+- Website suite: **59 passed across 13 suites**; production build **compiled successfully** in the same clean Node 24 validation environment.
+- The focused backend Admin suite passed **3 checks** after the guide-data update. Local browser verification confirmed the Guided learning section and a downloaded context file containing the technical reference and prompt, with no local preview password.
+- The added export check verifies that the teaching prompt and technical reference are included while configuration values are excluded. The in-app export is a text context file, not source-code access or a model request.
+- Backend runtime code is unchanged by this follow-up; the guide data includes technical and guided-learning sections. The 205 passing backend checks recorded below cover the prepared Admin/review changes.
+- The technical reference and plain-language quick start were rendered and visually inspected. The portable kit is a selected public source snapshot, not a full library checkout; full backend tests require omitted historical fixtures/data.
+- PR #30 is a prepared release. No production credential, database, model setting, hosting service or live deployment changed during this follow-up.
+
 ## December 10, 2026 Admin handoff verification
 
 Prepared from main `1cb4dc4a8acb8ccf052f11c7d032d5dc21355357`. Application code matches the PR #29 baseline; no unpublished relevance/workspace concept is included.

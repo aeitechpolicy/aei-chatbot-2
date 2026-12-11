@@ -9,6 +9,15 @@ function guideText(guide) {
   ].filter(Boolean).join('\n\n');
 }
 
+export function onboardingText(guide) {
+  return ['AEI Chatbot AI onboarding context', `Documentation checked ${guide.updatedAt}`,
+    'Prepared Admin handoff: confirm the branch/commit and actual deployments before editing.',
+    'STARTER PROMPT', guide.assistantStarter || '', 'TECHNICAL REFERENCE', guide.technicalReference || '',
+    'OPERATIONAL GUIDE', guideText(guide),
+    'Attach the relevant current source files separately. This text does not supply account access, the full library or a code checkout.'
+  ].join('\n\n');
+}
+
 export default function AdminHandoff({ onOpenFeedback }) {
   const [guide, setGuide] = useState(null);
   const [active, setActive] = useState('start');
@@ -23,9 +32,9 @@ export default function AdminHandoff({ onOpenFeedback }) {
       }).catch(problem => { if (!controller.signal.aborted) setError(problem.message); });
     return () => controller.abort();
   }, []);
-  function downloadGuide() {
-    const url = URL.createObjectURL(new Blob([guideText(guide)], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'AEI Chatbot Admin Guide.txt'; link.click();
+  function downloadGuide(assistant = false) {
+    const url = URL.createObjectURL(new Blob([assistant ? onboardingText(guide) : guideText(guide)], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = assistant ? 'AEI Chatbot AI Onboarding Context.txt' : 'AEI Chatbot Admin Guide.txt'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   if (error) return <main className="admin-handoff"><h2>Admin guide</h2><p role="alert">{error}</p></main>;
@@ -37,8 +46,9 @@ export default function AdminHandoff({ onOpenFeedback }) {
       <div><p className="eyebrow">MAINTAINER HANDOFF</p><h2>{guide.title}</h2><p>{guide.summary}</p><p className="source-metadata">Documentation checked {guide.updatedAt}. Configuration checks do not verify provider balance or service availability.</p></div>
       <div className="admin-guide-actions">
         <button type="button" className="research-secondary" onClick={onOpenFeedback}>Open feedback inbox</button>
-        <button type="button" className="research-secondary" onClick={downloadGuide}>Download guide</button>
+        <button type="button" className="research-secondary" onClick={() => downloadGuide()}>Download guide</button>
         <button type="button" className="research-secondary" onClick={() => window.print()}>Print guide</button>
+        {guide.assistantStarter && <button type="button" className="research-secondary" onClick={() => downloadGuide(true)}>Download AI onboarding context</button>}
       </div>
     </header>
     <nav className="admin-guide-tabs" aria-label="Admin guide sections">

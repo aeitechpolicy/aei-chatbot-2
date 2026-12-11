@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import AdminHandoff from './AdminHandoff';
+import AdminHandoff, { onboardingText } from './AdminHandoff';
 import FeedbackInbox from './FeedbackInbox';
 import { apiFetch } from '../utils/api';
 
@@ -33,4 +33,15 @@ test('feedback review saves notes, hides resolved reports by default and can sho
   expect(apiFetch).toHaveBeenCalledWith('/api/feedback/report-one/review', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ status: 'resolved', note: 'Corrected source; verified search.' }) }));
   fireEvent.change(screen.getByLabelText('Show reports'), { target: { value: 'all' } });
   expect(screen.getByLabelText('Admin review note')).toHaveValue('Corrected source; verified search.');
+});
+
+
+test('AI onboarding export includes the teaching prompt and technical reference without configuration values', () => {
+  const text = onboardingText({ title: 'Admin guide', updatedAt: 'December 11, 2026', summary: 'Maintainer context.',
+    sections: [], changes: [], assistantStarter: 'Teach one small task at a time.', technicalReference: 'backend/server.js owns API setup.',
+    configuration: { secretMustNotExport: 'synthetic-private-setting' } });
+  expect(text).toContain('Teach one small task at a time.');
+  expect(text).toContain('backend/server.js owns API setup.');
+  expect(text).toContain('Attach the relevant current source files separately.');
+  expect(text).not.toContain('synthetic-private-setting');
 });

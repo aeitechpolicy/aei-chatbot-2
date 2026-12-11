@@ -2,7 +2,7 @@
 
 This release keeps the existing chatbot and its four research modes. The new Admin login replaces the visible Intern/RA choices; Demo User 1 and Demo User 2 retain their passwords and private histories. Only Admin can open Version 1 and the maintenance guide.
 
-Start with [ADMIN GUIDE.md](ADMIN%20GUIDE.md). Configure `CHATBOT_ADMIN_PASSWORD` privately in Render before completing the transition; retain both numbered demo password variables. The Admin guide is also available in the signed-in app. No new hosting service, model change or workspace redesign is included.
+Start with [TECHNICAL HANDOFF.md](TECHNICAL%20HANDOFF.md) for architecture, files, data flow, configuration and operating commands. Use [ADMIN GUIDE.md](ADMIN%20GUIDE.md) for maintenance and the full change record, and [AI ONBOARDING.md](AI%20ONBOARDING.md) for guided learning with Claude or ChatGPT. Configure `CHATBOT_ADMIN_PASSWORD` privately in Render before completing the transition; retain both numbered demo password variables. The Admin guide is also available in the signed-in app. No new hosting service, model change or workspace redesign is included.
 
 The December 7 library refresh report is incomplete and does not establish current coverage. Do not present the collection as fully up to date. Existing instructions below are historical/technical reference; the Admin guide takes precedence for account setup.
 

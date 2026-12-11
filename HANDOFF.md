@@ -1,6 +1,6 @@
 ## December 10, 2026 handoff cleanup — prepared release
 
-Use [ADMIN GUIDE.md](ADMIN%20GUIDE.md) for current onboarding, maintenance, file map, known limitations and the PR-by-PR change record. The printed maintainer handbook is a companion, while credentials belong in the separate private access sheet.
+Use [TECHNICAL HANDOFF.md](TECHNICAL%20HANDOFF.md) for the concise engineering reference, [ADMIN GUIDE.md](ADMIN%20GUIDE.md) for maintenance and the complete change record, and [AI ONBOARDING.md](AI%20ONBOARDING.md) for the teaching prompt and context-sharing workflow. The printed maintainer handbook is a companion, while credentials belong in the separate private access sheet.
 
 The Admin account retains the existing `owner` identity and history. The RA history is retained separately rather than merged or deleted. Demo Users 1 and 2 keep the same credentials. Version 1 is Admin-only; demo onboarding goes directly from What's New to the guided practice. Feedback has durable review statuses and notes; changing a status does not itself fix a source or deploy a correction.
 
