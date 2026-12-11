@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Columns2, FileText, Flag, Newspaper, Search } from 'lucide-react';
+import { BookOpen, Columns2, FileText, Flag, Newspaper, Search } from 'lucide-react';
 import ResearchDialog from './ResearchDialog';
 
 const updates = [
@@ -39,11 +39,11 @@ const updates = [
 
 export default function WhatsNew({ onClose, onContinue }) {
   return <ResearchDialog paged title="What’s new in the AEI Chatbot" onClose={onClose} className="onboarding-dialog whats-new-dialog"
-    closeLabel="Continue to before-and-after comparison" closeText="Continue →">
+    closeLabel="Continue to guided demo" closeText="Continue">
     <div className="whats-new onboarding-body">
-      <p className="onboarding-stages">1 of 3 · What’s new</p>
+      <p className="onboarding-stages">1 of 2 · What’s new</p>
       <p>This version brings together research from Brent Orrell, Clay Calvert, Shane Tews, and Will Rinehart. Responses are generated using Meta Muse Spark Open, with relevant source passages supplied for each question.</p>
-      <p>Next: a before-and-after comparison of the original chatbot and the November workspace, followed by the guided demo.</p>
+      <p>Next: a guided demo of the current research features.</p>
       <h3 className="whats-new-feature-heading">Explore the new features</h3>
       <ul className="whats-new-list">
         {updates.map(({ icon: Icon, title, text }) => <li key={title}>
@@ -53,9 +53,9 @@ export default function WhatsNew({ onClose, onContinue }) {
       </ul>
     </div>
     <footer className="research-dialog-actions walkthrough-actions">
-      <p className="onboarding-next">Next: the original chatbot and the new workspace, in a dedicated before-and-after comparison.</p>
+      <p className="onboarding-next">Next: practice article search, source review and reporting in the guided demo.</p>
       <button type="button" className="research-primary" onClick={onContinue}>
-        See the change <ArrowRight size={16} aria-hidden="true" />
+        Start guided demo
       </button>
     </footer>
   </ResearchDialog>;

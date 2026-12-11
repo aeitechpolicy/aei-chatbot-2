@@ -1,0 +1,709 @@
+{
+  "title": "AEI Chatbot Admin Guide",
+  "updatedAt": "December 10, 2026",
+  "summary": "Start, maintain and hand over the existing research chatbot. Account information is kept separately; no secrets are displayed here.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "blocks": [
+        {
+          "heading": "A focused handoff of the existing chatbot",
+          "text": "This guide covers the current research chatbot and the limited Admin cleanup prepared on December 10, 2026. The proposed research workspace, projects and tool collection are excluded. The four research modes, answer behavior, model settings, provider privacy choices and demo spending controls are retained."
+        },
+        {
+          "heading": "How the project evolved",
+          "text": "Work began with reviewing the inherited chatbot and removing the environment file from the current repository. The subsequent releases added private logins and persistent histories, usable source search and citations, interview/transcript repairs, guided practice, scholar comparison, explicit online research, feedback and model evaluation. The current handoff finishes those existing capabilities. Proposed research-workspace concepts remain separate local demonstrations."
+        },
+        {
+          "heading": "The first session",
+          "text": "",
+          "steps": [
+            "Open the live chatbot and select Admin. The existing internal account ID remains owner, preserving the former Intern history and usage records.",
+            "Review Feedback inbox. Separate an incorrect source, retrieval problem, answer wording problem and interface issue before changing code.",
+            "Open Article Search and inspect a representative source passage, byline, date and AEI link without making a model request.",
+            "Check the most recent library-refresh report and the actual workflow outcome. A workflow commit or displayed date does not prove a successful refresh.",
+            "Confirm access to GitHub, Render, Vercel, Neon and Together through the separately held private access sheet. Do not put passwords in this guide.",
+            "Record the deployed revisions in Render and Vercel before editing. Use a new reviewed branch from the current main branch."
+          ],
+          "links": [
+            {
+              "label": "Open live chatbot",
+              "url": "https://aei-chatbot.vercel.app/"
+            },
+            {
+              "label": "Open repository",
+              "url": "https://github.com/aeitechpolicy/aei-chatbot-2"
+            }
+          ]
+        },
+        {
+          "heading": "Accounts and the one-time Admin setup",
+          "text": "Set CHATBOT_ADMIN_PASSWORD privately on the Render backend service. Use a unique password containing 16–256 characters. Keep CHATBOT_DEMO_1_PASSWORD and CHATBOT_DEMO_2_PASSWORD unchanged. Once the new Admin variable is configured, the backend accepts Admin, Demo User 1 and Demo User 2; the former RA, original demo and separate tester logins are retired. Until then, legacy variables remain a transition fallback to avoid an accidental lockout.",
+          "steps": [
+            "Enter the new Admin password in Render → aei-chatbot → Environment, never in Vercel, GitHub or a chat message.",
+            "Save it with the release and verify the Admin and both existing Demo User logins after deployment.",
+            "After verification, remove the obsolete CHATBOT_INTERN_PASSWORD, CHATBOT_RA_PASSWORD, CHATBOT_DEMO_PASSWORD and CHATBOT_TESTER_PASSWORD variables. Do not remove the two numbered Demo User password variables.",
+            "Keep the former RA and Version 1 demo records in storage. This update does not delete or silently merge those histories."
+          ],
+          "files": [
+            "backend/utils/pilot.js",
+            "frontend/src/components/SignIn.js"
+          ]
+        },
+        {
+          "heading": "What the account change preserves",
+          "text": "Admin uses the existing owner ID, history and model allowances. That account retains the former Intern exemption from app-level question and spending caps, with usage still recorded; provider credit and technical limits still apply. Demo accounts retain their IDs, passwords, separate histories and restrictions. A shared Admin account does not identify which individual performed a review. Database administrators retain technical access to stored data."
+        },
+        {
+          "heading": "Version 1 is an Admin reference",
+          "text": "Only Admin can open Version 1 or request its historical files and separate history. Demo users receive the current interface and proceed from What’s New directly to the guided demo. The frozen Version 1 interface and source collection are a historical baseline, not the maintained research experience."
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "title": "How it works",
+      "blocks": [
+        {
+          "heading": "The research modes",
+          "text": "Article Chat retrieves evidence from the saved four-scholar library. Compare Scholars retrieves relevant authored evidence for selected scholars and shows missing evidence. AEI Article Search ranks saved material without an AI-model request. AEI + Web adds explicitly selected AEI-online or wider-web evidence and labels it separately from the library."
+        },
+        {
+          "heading": "Current collection scope",
+          "text": "The saved Scholar Library serves Brent Orrell, Clay Calvert, Shane Tews and Will Rinehart. The collection is incomplete and is not an AEI-wide corpus. AEI-online expansion can retrieve additional identifiable authors; the wider-web choice adds external sources. The absence of a matching result is not proof that an author has never discussed the topic."
+        },
+        {
+          "heading": "From question to answer",
+          "text": "",
+          "steps": [
+            "Sign-in supplies an authenticated account identity. Requests and saved histories are checked on the server, not only hidden in the interface.",
+            "The question and relevant recent context determine the search. A short request may first offer deterministic clarification choices; selecting a direction prepares the question and waits for Send.",
+            "The backend ranks saved material using words, titles and context, deduplicates records and builds bounded source passages. This is retrieval, not training a model on the complete library.",
+            "For online scope, the configured search connection supplies additional excerpts. Search credits and model charges are separate.",
+            "Relevant passages and instructions are sent to the configured Together model. The current code sets ordinary answers to Meta Muse Spark Open with low reasoning effort.",
+            "Reference and quotation checks inspect returned source IDs and long quotations. These checks do not prove that every paraphrase is supported. Source-only fallbacks keep useful passages visible.",
+            "The answer, selected sources, title and account ownership are saved. Brief preview/copying reuses the answer and its selected material without an additional model request."
+          ],
+          "files": [
+            "backend/routes/chat.js",
+            "backend/utils/research.js",
+            "backend/utils/sourceContext.js",
+            "backend/utils/scholarComparison.js",
+            "backend/utils/webSearch.js"
+          ]
+        },
+        {
+          "heading": "Private history and feedback",
+          "text": "Each account has its own saved history. The app does not give Admin a screen for browsing Demo User conversations. A report shares only the selected answer or source and the submitted explanation. Review status and Admin notes are separate from the original report. Technical administrators of the underlying database have broader access than the app interface."
+        },
+        {
+          "heading": "Topic updates and news",
+          "text": "Followed-topic preferences and matches are stored by account. Due topics are checked at sign-in, at most once per rolling 24 hours; there is no continuously running assistant while everyone is signed out. Manual checks can run sooner and may use search credits. Related News uses its own hourly refresh logic. The optional AEItech X feed loads only on request and may be unavailable."
+        },
+        {
+          "heading": "Where the application runs",
+          "text": "GitHub stores code, saved library material and update workflows. Vercel hosts the React website. Render runs the Node backend. Neon/Postgres stores private histories, usage and feedback. Together supplies model inference, while the backend search connection supplies online research. Existing free hosting has quotas and may sleep. No new hosting plan is part of this handoff.",
+          "files": [
+            "frontend/src/App.js",
+            "backend/server.js",
+            "backend/storage/postgres.js",
+            ".github/workflows/biweekly-scrape.yml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "Fix a report",
+      "blocks": [
+        {
+          "heading": "A simple review cycle",
+          "text": "",
+          "steps": [
+            "Open Feedback inbox and use Open reports, status filters or search to find the issue.",
+            "Read the submitted explanation and the reported answer or source. Open the original publication where relevant.",
+            "Set the review to In progress and record the specific issue. Keep private user material outside public GitHub issues and fixtures.",
+            "Choose the smallest correction: metadata or source text, retrieval, prompt instructions, source validation or interface presentation.",
+            "Make a fresh original test that reproduces the behavior without copying a private conversation.",
+            "After checks pass and the correction is actually deployed, record the change, revision, validation and remaining limits in the Admin review note, then mark the report Resolved."
+          ]
+        },
+        {
+          "heading": "Status is a work record",
+          "text": "Needs review, In progress and Resolved record the review process. Saving a status does not rewrite an article, change an answer or deploy code. Review notes persist in the existing database. Copy report supports local review; do not paste confidential answer text into a public repository."
+        },
+        {
+          "heading": "Choose the right layer",
+          "text": "",
+          "steps": [
+            "Incorrect title, byline, publication date or link: inspect the primary article header, recorded metadata and the linked publication. Related-article cards are not bylines.",
+            "Podcast attribution: distinguish host questions, guest statements, editorial introductions, edited highlights and full transcripts.",
+            "Irrelevant sources: inspect retrieval terms and ranking before changing a model.",
+            "Supported sources but an unhelpful answer: refine answer instructions or output format, then review new model outputs.",
+            "Citation failure: compare the exact selected passages with the output. Do not turn off source checks merely to remove a notice.",
+            "Display problem: change the relevant React component and styling while preserving the evidence and account rules."
+          ],
+          "files": [
+            "backend/data",
+            "backend/knowledge_base",
+            "backend/utils/research.js",
+            "backend/utils/sourceContext.js",
+            "frontend/src/components/MessageList.js",
+            "frontend/src/components/ArticleSearch.js"
+          ]
+        },
+        {
+          "heading": "Record a useful correction",
+          "text": "A good review note includes the issue, affected source or component, exact correction, commit or pull request, tests or manual check performed, deployment confirmation and any remaining uncertainty. A note such as “fixed” is not enough for the next maintainer."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Library upkeep",
+      "blocks": [
+        {
+          "heading": "Latest verified limitation",
+          "text": "The GitHub report dated December 7, 2026 records an incomplete harvest. The author feed lacked all four required scholars, later stages were skipped, and no new or updated pages were published by that run. The report does not certify a current collection. This is documented here as an outstanding operational issue; the handoff cleanup does not change the scraper.",
+          "links": [
+            {
+              "label": "December 7 recorded workflow",
+              "url": "https://github.com/aeitechpolicy/aei-chatbot-2/actions/runs/47925520009"
+            }
+          ]
+        },
+        {
+          "heading": "Refresh and verify",
+          "text": "",
+          "steps": [
+            "Open GitHub Actions → Biweekly Article Scrape. Inspect the latest actual run, not just a commit message.",
+            "Read the harvest, import and source report. A partial or blocked stage must remain incomplete.",
+            "If a catch-up is appropriate, run the existing workflow with a deliberate lookback window. Rechecking old interviews is a separate, longer operation.",
+            "Review missing scholars, failed pages and ambiguous metadata before accepting imported data.",
+            "Verify representative new pieces against AEI and inspect both the publication date and the full saved source text.",
+            "Confirm the resulting data commit reaches the backend. Do not advance a “successful refresh” date manually to hide a failed run."
+          ],
+          "files": [
+            ".github/workflows/biweekly-scrape.yml",
+            "backend/scripts/harvest-aei-index.js",
+            "backend/scripts/import-aei-publications.js",
+            "backend/data/library-refresh-report.json",
+            "backend/data/library-scrape-status.json"
+          ]
+        },
+        {
+          "heading": "Source completeness",
+          "text": "A source needs a verified title, primary byline, publication date, original URL, type and usable saved text. Event dates and publication dates are distinct. A transcript and edited highlights from the same interview are not independent evidence of a recurring theme. Scanned text produced by OCR needs qualification and review. Unresolved fields stay unknown rather than being guessed."
+        },
+        {
+          "heading": "Keep changes durable",
+          "text": "The GitHub library and metadata are the maintained source set. Temporary file edits or uploads on Render Free may disappear after a restart. Use a reviewed source/data change in GitHub for a durable correction, with the existing importer’s protections against weaker metadata."
+        }
+      ]
+    },
+    {
+      "id": "revision",
+      "title": "Make a revision",
+      "blocks": [
+        {
+          "heading": "Before editing",
+          "text": "",
+          "steps": [
+            "Confirm the latest GitHub main revision and the actual Render/Vercel deployments. Keep pending local experiments separate.",
+            "Write down the intended behavior and a small original example that demonstrates the problem.",
+            "Create a branch from the verified baseline. Keep frontend files inside frontend and server files inside backend.",
+            "Keep existing Demo User passwords, source-only behavior, account checks and provider privacy choices unchanged unless a separate decision authorizes them."
+          ]
+        },
+        {
+          "heading": "Find the relevant code",
+          "text": "",
+          "steps": [
+            "Login and account labels: frontend/src/components/SignIn.js and backend/utils/pilot.js.",
+            "Modes, Version 1 visibility and Admin navigation: frontend/src/App.js and backend/routes/chat.js.",
+            "Sources and answer checks: backend/utils/research.js, sourceContext.js and scholarComparison.js.",
+            "Online evidence: backend/utils/webSearch.js and the backend search configuration.",
+            "Source cards, messages and search controls: frontend/src/components/MessageList.js, SourceCards.js and ArticleSearch.js.",
+            "Feedback review: frontend/src/components/FeedbackInbox.js and the authenticated routes in backend/server.js.",
+            "This guide and its change record: backend/data/admin-handoff.json, returned by the Admin-only guide endpoint."
+          ]
+        },
+        {
+          "heading": "Validate and release",
+          "text": "",
+          "steps": [
+            "Run backend tests with Node 24: from backend, npm test.",
+            "Run website tests: from frontend, CI=true npm test -- --watchAll=false --runInBand. Then run npm run build.",
+            "Review representative source and citation behavior. Automated formatting checks are not semantic verification.",
+            "Create a pull request describing the trigger, final behavior and validation. Do not copy private feedback or credentials into it.",
+            "After merge, verify the backend says Deploy live and the Vercel website deployment succeeds for the intended revision.",
+            "Check Admin, Demo User 1 and Demo User 2; history separation; demo restrictions; Admin-only Version 1; feedback persistence; guide loading and the ordinary research modes.",
+            "Use a small paid model or web test only when authorized and funded. Record which checks were simulated and which were live."
+          ]
+        },
+        {
+          "heading": "If a release fails",
+          "text": "Inspect the failing deployment and logs before retrying paid requests. Restore the previous reviewed application revision if necessary, while preserving current database records and secure account settings. Never roll back to an unprotected pre-login backend to restore availability. Existing sessions may require sign-in after a backend restart."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Accounts and records",
+      "blocks": [
+        {
+          "heading": "Private access sheet",
+          "text": "The separate editable access sheet has blank spaces for service owners, account emails, access method, private password or vault reference, recovery method and verification date. Complete it manually and store it privately. Do not upload a completed sheet to GitHub or paste credentials into this guide."
+        },
+        {
+          "heading": "Service access to hand over",
+          "text": "",
+          "steps": [
+            "GitHub: repository access and permission to create reviewed changes.",
+            "Render: backend service, environment settings, logs and deployment history.",
+            "Vercel: website project, Git connection, build settings and deployments.",
+            "Neon: database project, connection ownership and recovery access.",
+            "Together: organization/project, billing balance, model privacy choices and the chatbot-only key.",
+            "Web search: the existing search account and billing/credit access, if online research is enabled.",
+            "Chatbot: Admin and both Demo User login details, supplied privately."
+          ]
+        },
+        {
+          "heading": "What this handoff does not certify",
+          "text": "No claim is made that every library item is current, that all historical metadata is correct, that every generated claim is supported, or that source checks prevent all misuse. This release does not fine-tune model weights, replace hosting, introduce the discarded research-workspace concept, merge private staff histories or restore a revoked provider key."
+        },
+        {
+          "heading": "Documentation provenance",
+          "text": "The change record is grounded in GitHub pull requests 1–29, current repository documentation and this project discussion. No private conversation content is included. The code baseline is main commit 1cb4dc4a8acb8ccf052f11c7d032d5dc21355357; Vercel reported success for that commit. Render deployment still needs a manual check.",
+          "links": [
+            {
+              "label": "Verified code baseline",
+              "url": "https://github.com/aeitechpolicy/aei-chatbot-2/commit/1cb4dc4a8acb8ccf052f11c7d032d5dc21355357"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "pr-1",
+      "date": "2026-08-06",
+      "title": "Add API-based publication harvester and URL matcher pipeline",
+      "summary": "Inherited publication-harvesting groundwork, preceding this handoff period.",
+      "files": [
+        "backend/scripts",
+        "backend/data"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/1",
+      "status": "Inherited background",
+      "mergeCommit": "ab7b4a5e5153c6567a48f8e9923ddaed57fad2b7"
+    },
+    {
+      "id": "pr-2",
+      "date": "2026-08-21",
+      "title": "AEI index-based retrieval: harvester, matcher, slim index",
+      "summary": "Inherited index-based retrieval and URL-matching groundwork.",
+      "files": [
+        "backend/scripts",
+        "backend/utils/research.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/2",
+      "status": "Inherited background",
+      "mergeCommit": "22d892e5c32e8a32eed77603095ed8274c2163d6"
+    },
+    {
+      "id": "direct-october-cleanup",
+      "date": "2026-10-28",
+      "title": "Remove the committed environment file and update ignore rules",
+      "summary": "Repository metadata verifies deletion of backend/.env on October 28 and an ignore-rule update minutes later. Configuration belongs in private hosting settings. Deleting a file does not erase its Git history or revoke a provider credential. No historical secret value is included in this guide.",
+      "files": [
+        "backend/.env (removed)",
+        ".gitignore"
+      ],
+      "status": "Verified direct repository cleanup",
+      "url": "https://api.github.com/repos/aeitechpolicy/aei-chatbot-2/commits?path=backend%2F.env&per_page=20",
+      "mergeCommit": "4fb60e9dbadc1271709d22ea65bf4cd487d205ed"
+    },
+    {
+      "id": "pr-3",
+      "date": "2026-10-29",
+      "title": "Add private chatbot logins and usage tracking",
+      "summary": "Added private staff logins, authenticated routes, per-account histories, durable storage and usage/cost tracking.",
+      "files": [
+        "backend/utils/pilot.js",
+        "backend/server.js",
+        "backend/storage/postgres.js",
+        "frontend/src/components/SignIn.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/3",
+      "status": "Merged change",
+      "mergeCommit": "994b6dd99493dcbbdd92e901a9d699c0698a146e"
+    },
+    {
+      "id": "pr-4",
+      "date": "2026-10-29",
+      "title": "Switch chatbot to Qwen3.8 Flash",
+      "summary": "Changed the then-current ordinary answer model to Qwen3.8 Flash. This is historical; later releases replaced it.",
+      "files": [
+        "backend/routes/chat.js",
+        "backend/utils/pilot.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/4",
+      "status": "Merged change",
+      "mergeCommit": "0391378d9f3f12a7dcee12a1525c7a444486e048"
+    },
+    {
+      "id": "pr-5",
+      "date": "2026-11-10",
+      "title": "Add article search and demo login",
+      "summary": "Added article discovery without a model call and an initial demo account.",
+      "files": [
+        "frontend/src/components/ArticleSearch.js",
+        "backend/routes/research.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/5",
+      "status": "Merged change",
+      "mergeCommit": "36bc1ea46924ece7a3ccc4333c64607f3cc0f708"
+    },
+    {
+      "id": "pr-6",
+      "date": "2026-11-10",
+      "title": "thursday-demo-polish",
+      "summary": "Polished research-mode navigation, scholar presentation, source links and the manual scrape lookback control.",
+      "files": [
+        "frontend/src/App.js",
+        "frontend/src/styles/Workspace.css",
+        ".github/workflows/biweekly-scrape.yml"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/6",
+      "status": "Merged change",
+      "mergeCommit": "ae1a3d99d370db6325c3c43a97e082824baa0545"
+    },
+    {
+      "id": "pr-7",
+      "date": "2026-11-10",
+      "title": "Add automatic chat titles and tighten source checks",
+      "summary": "Added subject-based chat titles and tighter source-reference and quotation checks.",
+      "files": [
+        "backend/routes/chat.js",
+        "backend/utils/sourceContext.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/7",
+      "status": "Merged change",
+      "mergeCommit": "5fbd29fadbb4cce6cd6ed95615bbcde4877034f1"
+    },
+    {
+      "id": "pr-8",
+      "date": "2026-11-12",
+      "title": "Restore original chatbot and update the Scholar Library",
+      "summary": "Preserved a usable historical interface and frozen source collection while updating the maintained library.",
+      "files": [
+        "frontend/src/components/LegacyFrame.js",
+        "backend/utils/legacyArchive.js",
+        "backend/data/version-1-archive.json.gz"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/8",
+      "status": "Merged change",
+      "mergeCommit": "9bea9f1b4eb95e5f0db88b85c86403e277871d0e"
+    },
+    {
+      "id": "pr-9",
+      "date": "2026-11-12",
+      "title": "article-source-feedback",
+      "summary": "Added reporting of article and online-source issues, including the selected source snapshot and explanation.",
+      "files": [
+        "frontend/src/components/FeedbackDialog.js",
+        "backend/routes/research.js",
+        "backend/utils/feedback.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/9",
+      "status": "Merged change",
+      "mergeCommit": "95a4179fd1aca3ad7f3bb9941af102f721be6e1b"
+    },
+    {
+      "id": "pr-10",
+      "date": "2026-11-17",
+      "title": "together-error-details",
+      "summary": "Improved provider error diagnostics so failures could be investigated without exposing credentials in interface messages.",
+      "files": [
+        "backend/utils/providerError.js",
+        "backend/routes/chat.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/10",
+      "status": "Merged change",
+      "mergeCommit": "a1e4fbcf95d3ecb0306f6e4b3aec5cbc8a218d1e"
+    },
+    {
+      "id": "pr-11",
+      "date": "2026-11-17",
+      "title": "Add private model testing and streaming support",
+      "summary": "Added streaming support and a separate model-comparison testing workflow.",
+      "files": [
+        "backend/utils/togetherCompletion.js",
+        "backend/utils/modelTesting.js",
+        "frontend/src/components/ModelTester.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/11",
+      "status": "Merged change",
+      "mergeCommit": "7b4d4bec10663c10c63b05014d3a03ae7c599001"
+    },
+    {
+      "id": "pr-12",
+      "date": "2026-11-18",
+      "title": "Improve search and repair podcast sources",
+      "summary": "Repaired interview material, linked podcast episodes and transcript PDFs, distinguished speaker roles and improved the refresh/source-ingestion path.",
+      "files": [
+        "backend/scripts/import-aei-publications.js",
+        "backend/utils/research.js",
+        "backend/data/interview-repair-report.json"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/12",
+      "status": "Merged change",
+      "mergeCommit": "01e2c51fd5f299d5070054baaaa30eb7bed040a6"
+    },
+    {
+      "id": "pr-13",
+      "date": "2026-11-18",
+      "title": "Improve demo onboarding, add private demo accounts and correct source metadata",
+      "summary": "Added Demo Users 1 and 2 with separate saved histories, guided practice and primary-header source metadata corrections.",
+      "files": [
+        "backend/utils/pilot.js",
+        "frontend/src/components/DemoWalkthrough.js",
+        "backend/data/author-audit.json"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/13",
+      "status": "Merged change",
+      "mergeCommit": "9b99da2bf0f8d4d9560275a67c341a21265f1c1f"
+    },
+    {
+      "id": "pr-14",
+      "date": "2026-11-18",
+      "title": "Keep useful answers when one passage fails the citation check",
+      "summary": "Preserved useful supported portions of an answer when another passage failed a reference or quotation check.",
+      "files": [
+        "backend/utils/sourceContext.js",
+        "frontend/src/components/MessageList.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/14",
+      "status": "Merged change",
+      "mergeCommit": "45090215e34ecc4bdbc0bbae2703b7383a825519"
+    },
+    {
+      "id": "pr-15",
+      "date": "2026-11-18",
+      "title": "Show related articles directly in source-only replies.",
+      "summary": "Presented related source cards directly when a generated answer could not be retained.",
+      "files": [
+        "frontend/src/components/MessageList.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/15",
+      "status": "Merged change",
+      "mergeCommit": "362f9904847cceb98c7b6811dc6c80e80168bc68"
+    },
+    {
+      "id": "pr-16",
+      "date": "2026-11-18",
+      "title": "Add Compare Scholars tab and explain source-based answers",
+      "summary": "Made Compare Scholars a distinct category with explicit selection and an explanation of source-based answers.",
+      "files": [
+        "frontend/src/App.js",
+        "frontend/src/components/ChatInterface.js",
+        "backend/utils/scholarComparison.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/16",
+      "status": "Merged change",
+      "mergeCommit": "7ecbfa2c4d25d6032c54ba449aa4108590155a4c"
+    },
+    {
+      "id": "pr-17",
+      "date": "2026-11-18",
+      "title": "Show before-and-after as a separate welcome screen before the demo",
+      "summary": "Separated the historical before-and-after introduction from the guided practice flow. The current handoff later removes that historical stage for Demo Users.",
+      "files": [
+        "frontend/src/components/InterfaceChanges.js",
+        "frontend/src/App.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/17",
+      "status": "Merged change",
+      "mergeCommit": "80bf870a3281f0590412d48d652d42c5baa7347e"
+    },
+    {
+      "id": "pr-18",
+      "date": "2026-11-18",
+      "title": "Add an Intern-only Muse trial with model-specific cost accounting",
+      "summary": "Added an Intern-only Meta Muse trial with model-specific cost estimates.",
+      "files": [
+        "backend/utils/modelTesting.js",
+        "frontend/src/components/ChatInterface.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/18",
+      "status": "Merged change",
+      "mergeCommit": "7aa5f3496c046952da972ad01a9fa0430aed80e3"
+    },
+    {
+      "id": "pr-19",
+      "date": "2026-11-18",
+      "title": "Budget the Muse trial at five cents with room for visible output",
+      "summary": "Applied a five-cent estimated trial ceiling and more room for visible output. This trial limit was superseded by the later Intern allowance change.",
+      "files": [
+        "backend/utils/pilot.js",
+        "backend/utils/modelTesting.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/19",
+      "status": "Merged change",
+      "mergeCommit": "4042476b9ffae73d8aa503f6d412962256048b61"
+    },
+    {
+      "id": "pr-20",
+      "date": "2026-11-18",
+      "title": "Remove Intern usage caps and allow longer answers",
+      "summary": "Removed app-level Intern usage caps and allowed longer answers while retaining authentication, usage recording and ordinary-account protections.",
+      "files": [
+        "backend/utils/pilot.js",
+        "backend/storage/postgres.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/20",
+      "status": "Merged change",
+      "mergeCommit": "57d3f812221939da3f5d6addf1457d0c461478f9"
+    },
+    {
+      "id": "pr-21",
+      "date": "2026-11-18",
+      "title": "Use low-effort Muse trials and explain empty answers",
+      "summary": "Set low-effort Muse trials and clearer empty-answer diagnostics without automatic paid retries.",
+      "files": [
+        "backend/utils/modelTesting.js",
+        "backend/utils/providerError.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/21",
+      "status": "Merged change",
+      "mergeCommit": "fe1ae05481050dd3dd5e02c649a77670daad62ba"
+    },
+    {
+      "id": "pr-22",
+      "date": "2026-11-18",
+      "title": "Prepare Muse answers and stronger scholar evidence for the demo",
+      "summary": "Switched ordinary answers to Meta Muse and improved authored scholar evidence, response instructions and brief extraction.",
+      "files": [
+        "backend/utils/pilot.js",
+        "backend/utils/sourceContext.js",
+        "backend/utils/scholarComparison.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/22",
+      "status": "Merged change",
+      "mergeCommit": "9f380bb7c7b29725640f95ec790ddb436cee13e8"
+    },
+    {
+      "id": "pr-23",
+      "date": "2026-11-18",
+      "title": "Distinguish scholar arguments from podcast hosting in the demo",
+      "summary": "Improved distinctions between authored scholar arguments, podcast hosting and guest statements.",
+      "files": [
+        "backend/utils/research.js",
+        "backend/utils/sourceContext.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/23",
+      "status": "Merged change",
+      "mergeCommit": "e8891eeb23a3898d8dda0a0b615a8a257d45a1b0"
+    },
+    {
+      "id": "pr-24",
+      "date": "2026-11-19",
+      "title": "Repair Scholar Library sources and improve everyday questions",
+      "summary": "Repaired flagged source fields and improved everyday-question handling and refresh-report protections. This did not prove complete collection freshness.",
+      "files": [
+        "backend/data/source-completeness-repair-report.json",
+        "backend/utils/research.js",
+        ".github/workflows/biweekly-scrape.yml"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/24",
+      "status": "Merged change",
+      "mergeCommit": "f71f0a5d7235db89f410eb2e10a68f1c196140fb"
+    },
+    {
+      "id": "pr-25",
+      "date": "2026-11-19",
+      "title": "Make short topic answers start with a cited definition",
+      "summary": "Refined short-topic responses to begin with a supported plain-language definition.",
+      "files": [
+        "backend/utils/sourceContext.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/25",
+      "status": "Merged change",
+      "mergeCommit": "276813592aa3bff63dd814e7a7b5c015e7a62926"
+    },
+    {
+      "id": "pr-26",
+      "date": "2026-11-19",
+      "title": "Add guided research choices and private topic updates",
+      "summary": "Added explicit research-direction choices, private followed-topic updates, report indicators and appearance controls.",
+      "files": [
+        "frontend/src/components/TopicInbox.js",
+        "backend/routes/inbox.js",
+        "frontend/src/styles/Workspace.css"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/26",
+      "status": "Merged change",
+      "mergeCommit": "bec71a63fbded44e22a504616b231ff38b9a67d9"
+    },
+    {
+      "id": "pr-27",
+      "date": "2026-11-19",
+      "title": "Refine online sources, manual updates and guide navigation",
+      "summary": "Separated additional AEI authors from repeated library material, retained manual topic checks and improved guide navigation.",
+      "files": [
+        "backend/utils/webSearch.js",
+        "backend/routes/inbox.js",
+        "frontend/src/components/ResearchDialog.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/27",
+      "status": "Merged change",
+      "mergeCommit": "720d4b0374fb4c85551e5afec6fbb2a440fb3d94"
+    },
+    {
+      "id": "pr-28",
+      "date": "2026-11-20",
+      "title": "Prioritize new answers and add no-credit question clarification",
+      "summary": "Opened new answers at their beginning and added no-model-call clarification across Article Chat, comparison and online modes.",
+      "files": [
+        "frontend/src/components/MessageList.js",
+        "backend/utils/questionContext.js",
+        "frontend/src/components/ChatInterface.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/28",
+      "status": "Merged change",
+      "mergeCommit": "115762ea7ee24fe2f78a4e94a4cb28279747e6ec"
+    },
+    {
+      "id": "pr-29",
+      "date": "2026-11-29",
+      "title": "Focus research answers and add opt-in AEI tech feed",
+      "summary": "Focused ordinary replies, used matching article titles for clarification, reduced repeated follow-ups and added an opt-in AEItech X panel with a fallback link.",
+      "files": [
+        "backend/utils/sourceContext.js",
+        "backend/utils/questionContext.js",
+        "frontend/src/components/AeiTechFeed.js"
+      ],
+      "url": "https://github.com/aeitechpolicy/aei-chatbot-2/pull/29",
+      "status": "Merged change",
+      "mergeCommit": "b22ea28a9be2b3536dfb7f735b52b9a27b45a597"
+    },
+    {
+      "id": "handoff-20261210",
+      "date": "2026-12-10",
+      "title": "Admin access, staff-only Version 1, feedback review and handoff guide",
+      "summary": "Prepared from the current main code: adds the new Admin password configuration while retaining the owner history, preserves Demo Users 1 and 2, restricts Version 1 to Admin, adds persistent review statuses/notes and this in-app guide. A release and post-deployment checks are still required. No workspace redesign or answer-model change is included.",
+      "files": [
+        "backend/utils/pilot.js",
+        "backend/server.js",
+        "backend/routes/chat.js",
+        "frontend/src/App.js",
+        "frontend/src/components/AdminHandoff.js",
+        "frontend/src/components/FeedbackInbox.js"
+      ],
+      "status": "Prepared handoff update"
+    }
+  ]
+}

@@ -1,3 +1,11 @@
+## December 10, 2026 handoff cleanup — prepared release
+
+Use [ADMIN GUIDE.md](ADMIN%20GUIDE.md) for current onboarding, maintenance, file map, known limitations and the PR-by-PR change record. The printed maintainer handbook is a companion, while credentials belong in the separate private access sheet.
+
+The Admin account retains the existing `owner` identity and history. The RA history is retained separately rather than merged or deleted. Demo Users 1 and 2 keep the same credentials. Version 1 is Admin-only; demo onboarding goes directly from What's New to the guided practice. Feedback has durable review statuses and notes; changing a status does not itself fix a source or deploy a correction.
+
+Set `CHATBOT_ADMIN_PASSWORD` privately in Render (unique, 16–256 characters), preserve `CHATBOT_DEMO_1_PASSWORD` and `CHATBOT_DEMO_2_PASSWORD`, deploy, then verify all three accounts before removing obsolete legacy password variables. Both frontend and backend deployment checks are required. Earlier notes below describe the prior releases.
+
 # Maintainer handoff
 
 ## Focused answers and optional AEI tech feed — November 29, 2026

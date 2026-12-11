@@ -1,3 +1,17 @@
+## December 10, 2026 Admin handoff verification
+
+Prepared from main `1cb4dc4a8acb8ccf052f11c7d032d5dc21355357`. Application code matches the PR #29 baseline; no unpublished relevance/workspace concept is included.
+
+- Node 24.22.3: backend suite **205 passed, 0 failed** (`cd backend && npm test`).
+- Website suite: **58 passed across 13 suites** (`cd frontend && CI=true npm test -- --watchAll=false --runInBand`).
+- Production website build: **compiled successfully** (`cd frontend && CI=true npm run build`).
+- New checks cover the stable owner identity, old-login retirement, unchanged numbered demo credentials, Admin-only guide/Version 1, durable review notes/statuses, input validation and guided demo entry.
+- Existing Postgres tests run against the bundled local test database. No production Neon changes or paid model/search requests were made.
+- A stalled first dependency environment was replaced by a clean temporary installation; the passing results above are from that environment.
+- Existing non-blocking output includes outdated browser-data/dependency notices and a React test act warning. No dependency upgrade is part of this release.
+
+Post-deployment account checks on Render/Vercel, actual provider availability and current library completeness remain separate manual release gates. The December 7 harvest was incomplete.
+
 # Validation record
 
 

@@ -6,6 +6,7 @@ import SignIn from './components/SignIn';
 import ModelTester from './components/ModelTester';
 import UsageReport from './components/UsageReport';
 import FeedbackInbox from './components/FeedbackInbox';
+import AdminHandoff from './components/AdminHandoff';
 import ArticleSearch from './components/ArticleSearch';
 import DemoWalkthrough from './components/DemoWalkthrough';
 import WhatsNew from './components/WhatsNew';
@@ -23,6 +24,7 @@ import './styles/Workspace.css';
 
 function PrivateApp({ session }) {
   const isDemo = isDemoAccount(session.user.id);
+  const isAdmin = session.user.id === 'owner';
   const releaseKey=`aei-updates-${session.user.id}-online-directions-20261119-v2`;
   const unseenRelease=()=>{try{return window.localStorage.getItem(releaseKey)!=='seen';}catch{return true;}};
   const [guide, setGuide] = useState(isDemo ? 'whats-new' : unseenRelease() ? 'recent' : null);
@@ -42,7 +44,7 @@ function PrivateApp({ session }) {
 
   const [currentView, setCurrentView] = useState('chat');
   const [demoVersion, setDemoVersion] = useState(2);
-  const legacy = isDemo && demoVersion === 1;
+  const legacy = isAdmin && demoVersion === 1;
   const chatView = currentView === 'chat' || currentView === 'web' || currentView === 'compare';
   const [currentChatId, setCurrentChatId] = useState(null);
   const [chatScope, setChatScope] = useState('General');
@@ -242,7 +244,7 @@ function PrivateApp({ session }) {
     setChats([]);
   };
 
-  const versionPicker = isDemo && <nav className="demo-version-nav" aria-label="Chatbot version">
+  const versionPicker = isAdmin && <nav className="demo-version-nav" aria-label="Chatbot version">
         <button type="button" aria-pressed={legacy} disabled={loading} onClick={() => selectDemoVersion(1)}>
           <strong>Version 1.0</strong><span>Pre-September 2026</span>
         </button>
@@ -253,8 +255,8 @@ function PrivateApp({ session }) {
 
   const guideDialog = <>
     {guide === 'recent' && <RecentUpdates onClose={finishRecent} onTour={()=>{finishRecent();setGuide('tour');}} />}
-    {guide === 'whats-new' && <WhatsNew onClose={() => { if (legacy) selectDemoVersion(2); finishGuide('comparison'); }}
-      onContinue={() => { if (legacy) selectDemoVersion(2); finishGuide('comparison'); }} />}
+    {guide === 'whats-new' && <WhatsNew onClose={() => { if (legacy) selectDemoVersion(2); finishGuide('tour'); }}
+      onContinue={() => { if (legacy) selectDemoVersion(2); finishGuide('tour'); }} />}
     {guide === 'comparison' && <InterfaceChanges onClose={() => finishGuide('tour')} onStartTour={() => finishGuide('tour')}
       onBack={() => finishGuide('whats-new')} />}
     {guide === 'tour' && <DemoWalkthrough busy={loading} showWhatsNewLink={isDemo} onClose={() => finishGuide()}
@@ -329,7 +331,7 @@ function PrivateApp({ session }) {
             <button type="button" aria-pressed={currentView === 'research'} onClick={() => setCurrentView('research')}>AEI Article Search</button>
             <button type="button" aria-pressed={currentView === 'web'} onClick={() => setCurrentView('web')}>AEI + Web</button>
           </nav>
-          <div className="pilot-header-actions"><span>{session.user.label}</span>
+          <div className="pilot-header-actions"><span>{isAdmin ? 'Admin' : session.user.label}</span>
             <button type="button" className="theme-toggle" aria-label={theme==='light'?'Switch to dark mode':'Switch to light mode'} onClick={()=>setTheme(value=>value==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sun size={18}/>}</button>
             <button type="button" onClick={()=>setGuide('recent')}>Latest updates{hasNewUpdates&&<span className="notification-dot" aria-label="New features" />}</button>
             <button type="button" onClick={()=>setCurrentView('topics')}><Bell size={16} aria-hidden="true" />Topic inbox{topics.some(topic=>topic.updates?.some(update=>!topic.readAt||update.foundAt>topic.readAt))&&<span className="notification-dot" aria-label="Unread topic updates" />}</button>
@@ -343,6 +345,7 @@ function PrivateApp({ session }) {
             </button>
             {!isDemo && <button onClick={() => setCurrentView('feedback')}>Feedback inbox{feedbackUnread>0&&<span className="notification-count" aria-label={`${feedbackUnread} unread reports`}>{feedbackUnread}</span>}</button>}
             {!isDemo && <button onClick={() => setCurrentView('usage')}>Usage and costs</button>}
+            {isAdmin && <button type="button" onClick={() => setCurrentView('handoff')}>Admin guide</button>}
             <button onClick={() => { signOut().catch(() => {}); }}>Sign out</button>
           </div>
         </div>
@@ -369,6 +372,7 @@ function PrivateApp({ session }) {
         </div>
         {currentView === 'usage' && <UsageReport />}
         {!isDemo && currentView === 'feedback' && <FeedbackInbox onRead={loadFeedbackStatus} />}
+        {isAdmin && currentView === 'handoff' && <AdminHandoff onOpenFeedback={() => setCurrentView('feedback')} />}
         {currentView === 'topics' && <div className="workspace-panel">{topicError&&<p role="alert">{topicError}</p>}<TopicInbox showUsage={!isDemo} topics={topics} onRefresh={loadTopics} onCheck={()=>checkTopics(true)} checking={checkingTopics} onOpen={(item,update,scope)=>{if(loading)return;setCurrentChatId(item.chatId);setChatScope('General');setWebScope(scope==='library'?'web':scope);setCurrentView(scope==='library'?'chat':'web');setChatDraft(draft=>({version:draft.version+1,question:`How does “${update.title}” relate to ${item.topic}?`}));}} /></div>}
         {currentView === 'files' && (
           <FileManager

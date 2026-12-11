@@ -1,3 +1,16 @@
+## Current account setup — Admin handoff
+
+1. Keep the existing Render service, Neon database and Vercel project.
+2. In Render → aei-chatbot → Environment, add `CHATBOT_ADMIN_PASSWORD`. Use a new unique password of 16–256 characters. Do not paste it into GitHub, Vercel, documentation or chat.
+3. Leave `CHATBOT_DEMO_1_PASSWORD` and `CHATBOT_DEMO_2_PASSWORD` exactly as they are. Keep `DATABASE_URL`, model/search keys, allowed frontend origin and usage settings.
+4. Release the code and verify Render and Vercel both deploy the same reviewed change. Log in as Admin and each demo account. Check existing histories, staff restrictions and Admin-only Version 1.
+5. Remove `CHATBOT_INTERN_PASSWORD`, `CHATBOT_RA_PASSWORD`, `CHATBOT_DEMO_PASSWORD` and `CHATBOT_TESTER_PASSWORD` only after the new setup works. New Admin configuration ignores those legacy accounts immediately. Until the new variable is set, the visible Admin choice uses the former Intern password as a transition fallback.
+6. Open Admin guide and Feedback inbox. Record the deployed commit and check date in the private access sheet. Previous sessions may need a fresh sign-in after a deployment.
+
+Admin keeps the owner ID and previous Intern app-level allowances; demo accounts retain their controls. Old RA and original-demo histories are retained, not merged. Full guide: [ADMIN GUIDE.md](ADMIN%20GUIDE.md). Do not upload the completed private access sheet to GitHub.
+
+Earlier setup details below remain useful for the existing infrastructure but older account names are superseded by this section.
+
 # Publish the complete demo update
 
 ## Manual updates and additional-author research — November 19, 2026

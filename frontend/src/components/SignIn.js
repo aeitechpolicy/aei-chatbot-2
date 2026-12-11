@@ -20,9 +20,8 @@ export default function SignIn() {
       <p className="sign-in-intro">Sign in to search the AEI Scholar Library and ask questions about the scholars’ work.</p>
       <label htmlFor="account">Account</label>
       <select id="account" value={account} onChange={event => setAccount(event.target.value)} disabled={busy}>
-        <option value="owner">Chatbot Intern</option><option value="supervisor">Chatbot RA</option>
+        <option value="owner">Admin</option>
         <option value="demo1">Demo User 1</option><option value="demo2">Demo User 2</option>
-        <option value="demo">Demo User (original)</option><option value="tester">Model Tester</option>
       </select>
       <label htmlFor="password">Password</label>
       <input id="password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} maxLength={256} required disabled={busy} />

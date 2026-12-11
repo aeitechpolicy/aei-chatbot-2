@@ -198,7 +198,7 @@ export default function DemoWalkthrough({ onClose, onTryQuestion, onOpenSearch, 
       <h3 ref={completionHeading} tabIndex={-1}>Help is always available</h3>
       <p>Look in the <strong>top-right corner of the chatbot</strong>, as shown in the picture below.</p>
       <ol>
-        {showWhatsNewLink && <li><strong>What’s new</strong> — review the latest features and the before-and-after comparison.</li>}
+        {showWhatsNewLink && <li><strong>What’s new</strong> — review the latest features.</li>}
         <li><strong>How to use</strong> — replay this guided demo at any time.</li>
       </ol>
       <figure><div className={`guided-demo-help-picture ${showWhatsNewLink ? 'has-whats-new' : ''}`}>

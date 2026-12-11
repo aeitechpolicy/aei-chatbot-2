@@ -107,22 +107,22 @@ test('authenticated requests carry the session and a 401 clears it', async () =>
   expect(getSession()).toBeNull();
 });
 
-test('a supervisor can sign in and reach the usage report', async () => {
+test('an Admin can sign in and reach the usage report', async () => {
   fetch.mockImplementation(async url => {
-    if (url.endsWith('/api/auth/login')) return { ok: true, json: async () => ({ token: 'supervisor-test-token', user: { id: 'supervisor', label: 'Chatbot RA' }, expiresAt: Date.now() + 10000 }) };
+    if (url.endsWith('/api/auth/login')) return { ok: true, json: async () => ({ token: 'supervisor-test-token', user: { id: 'owner', label: 'Admin' }, expiresAt: Date.now() + 10000 }) };
     if (url.endsWith('/api/files/domains')) return { ok: true, status: 200, json: async () => ({}) };
     if (url.endsWith('/api/chat/history')) return { ok: true, status: 200, json: async () => [] };
     if (url.endsWith('/api/usage')) return { ok: true, status: 200, json: async () => ({ rows: [], settings: { dailyQuestions: 50, personQuestions: 30, dailyBudget: 0.5, storageConfigured: true, priceSource: 'Test estimate' } }) };
     throw new Error(`Unexpected URL ${url}`);
   });
   render(<App />);
-  fireEvent.change(screen.getByLabelText('Account'), { target: { value: 'supervisor' } });
+  fireEvent.change(screen.getByLabelText('Account'), { target: { value: 'owner' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-only-ra-password' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Usage and costs' }));
   expect(await screen.findByText('No requests recorded yet.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Download CSV' })).toBeInTheDocument();
-  await waitFor(() => expect(getSession().user.id).toBe('supervisor'));
+  await waitFor(() => expect(getSession().user.id).toBe('owner'));
   expect(window.sessionStorage.getItem('aei-private-session')).not.toContain('test-only-ra-password');
 });
 
@@ -130,7 +130,7 @@ test('a demo login shows research and chat while hiding staff controls', async (
   window.localStorage.removeItem('aei-demo-release-guide-seen');
   let savedChat;
   fetch.mockImplementation(async (url, options) => {
-    if (url.endsWith('/api/auth/login')) return { ok: true, json: async () => ({ token: 'demo-test-token', user: { id: 'demo', label: 'Demo User' }, expiresAt: Date.now() + 10000 }) };
+    if (url.endsWith('/api/auth/login')) return { ok: true, json: async () => ({ token: 'demo-test-token', user: { id: 'demo1', label: 'Demo User 1' }, expiresAt: Date.now() + 10000 }) };
     if (url.endsWith('/api/research/status')) return { ok: true, json: async () => ({ latestArticle: { title: 'Most recent test publication', date: '2026-11-10', url: 'https://www.aei.org/article/' } }) };
     if (url.endsWith('/api/files/domains')) return { ok: true, status: 200, json: async () => ({ Will_Rinehart: { name: 'Will_Rinehart', file_count: 19 } }) };
     if (url.endsWith('/api/chat/history')) return { ok: true, status: 200, json: async () => [] };
@@ -146,15 +146,14 @@ test('a demo login shows research and chat while hiding staff controls', async (
     throw new Error(`Unexpected URL ${url}`);
   });
   render(<App />);
-  fireEvent.change(screen.getByLabelText('Account'), { target: { value: 'demo' } });
+  fireEvent.change(screen.getByLabelText('Account'), { target: { value: 'demo1' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-only-demo-password' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   const whatsNew = within(await screen.findByRole('dialog', { name: 'What’s new in the AEI Chatbot' }));
   expect(whatsNew.getByRole('heading', { name: 'See the evidence behind an answer' })).toBeVisible();
   expect(whatsNew.getByRole('heading', { name: 'Find articles and build a source list' })).toBeVisible();
-  fireEvent.click(whatsNew.getByRole('button', { name: 'See the change' }));
-  const comparison = within(await screen.findByRole('dialog', { name: 'Before-and-after' }));
-  fireEvent.click(comparison.getByRole('button', { name: 'Start guided demo' }));
+  fireEvent.click(whatsNew.getByRole('button', { name: 'Start guided demo' }));
+  expect(screen.queryByRole('navigation', { name: 'Chatbot version' })).not.toBeInTheDocument();
   const tour = within(await screen.findByRole('dialog', { name: 'Try AEI Chatbot' }));
   fireEvent.click(tour.getByRole('button', { name: 'AEI Article Search', exact: true }));
   fireEvent.change(tour.getByLabelText('Search the sample library'), { target: { value: 'rural broadband' } });
@@ -213,10 +212,9 @@ test.each(['demo1', 'demo2'])('the %s login always starts with What’s new then
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     const news = await screen.findByRole('dialog', { name: 'What’s new in the AEI Chatbot' });
     expect(within(news).queryByRole('region', { name: 'Before and now interface comparison' })).not.toBeInTheDocument();
-    fireEvent.click(within(news).getByRole('button', { name: 'Continue to before-and-after comparison' }));
-    const comparison = within(await screen.findByRole('dialog', { name: 'Before-and-after' }));
-    expect(comparison.getByRole('region', { name: 'Before and now interface comparison' })).toBeVisible();
-    fireEvent.click(comparison.getByRole('button', { name: 'Continue to guided demo' }));
+    fireEvent.click(within(news).getByRole('button', { name: 'Continue to guided demo' }));
+    expect(screen.queryByRole('navigation', { name: 'Chatbot version' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Admin guide' })).not.toBeInTheDocument();
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Try AEI Chatbot' })).getByRole('button', { name: 'Skip tour' }));
     expect(screen.queryByRole('button', { name: 'Files', exact: true })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Usage and costs' })).not.toBeInTheDocument();

@@ -22,7 +22,15 @@ router.param('chatId', (req, res, next, id) => {
 
 const chatManager = manager || pilot.chatManager || new ChatManager(path.join(pilot.dataDir, 'chats'));
 
-const isLegacy = req => isDemoAccount(req.auth.id) && req.query.version === '1';
+// The historical interface and frozen library are now staff reference material.
+// Reject an explicit Version 1 request instead of silently serving another view.
+router.use((req, res, next) => {
+  if (req.query.version === '1' && req.auth.id !== 'owner') {
+    return res.status(403).json({ error: 'Version 1 is available only to Admin.', code: 'admin_only' });
+  }
+  next();
+});
+const isLegacy = req => req.auth.id === 'owner' && req.query.version === '1';
 const getUserId = req => isLegacy(req) ? `${req.auth.id}:version-1` : req.auth.id;
 
 
