@@ -100,14 +100,14 @@ test('one account cannot read, send to, or delete another account’s chat', asy
   assert.equal(f.calls(), 0);
 });
 
-test('the demo’s original version has frozen files and separate chats under the same usage account', async t => {
+test('the admin-only original version has frozen files and separate chats under the same usage account', async t => {
   const password = 'test-only-demo-password';
   const f = await fixture(t, { env: { CHATBOT_DEMO_PASSWORD: password } });
-  const { token } = await f.login('demo', password);
-  const owner = await f.login();
+  const demo = await f.login('demo', password);
+  const { token } = await f.login();
   const archiveRoute = '/api/chat/archive?version=1';
   assert.equal((await f.request(archiveRoute)).status, 401);
-  assert.equal((await f.request(archiveRoute, { token: owner.token })).status, 404);
+  assert.equal((await f.request(archiveRoute, { token: demo.token })).status, 403);
   const { domains } = await (await f.request(archiveRoute, { token })).json();
   assert.deepEqual(Object.values(domains).map(domain => domain.file_count), [636, 195, 607, 102]);
   const fileRoute = '/api/chat/archive/Shane_Tews';
@@ -128,7 +128,7 @@ test('the demo’s original version has frozen files and separate chats under th
   const result = await response.json();
   assert.equal(result.chat.title, question.slice(0, 50) + '...');
   assert.ok(result.sources.length > 0 && result.sources.every(source => typeof source === 'string'));
-  assert.equal((await f.pilot.rows('demo')).length, 1);
+  assert.equal((await f.pilot.rows('owner')).length, 1);
 });
 
 test('request model is fixed and returned usage is recorded without question text', async t => {
@@ -607,8 +607,8 @@ test('two demo accounts keep separate histories, deny staff access and share onl
   assert.equal((await reloaded.getUserChats('demo1')).length, 1);
   assert.equal((await reloaded.getUserChats('demo2')).length, 0);
   const legacy = await f.request('/api/chat/new?version=1', { token: two.token, method: 'POST', body: { domainName: 'Shane_Tews' } });
-  const oldChat = await legacy.json();
-  assert.equal((await f.request(`/api/chat/${oldChat.id}?version=1`, { token: one.token })).status, 404);
+  assert.equal(legacy.status, 403);
+  assert.equal((await f.request(`/api/chat/${chat.id}?version=1`, { token: one.token })).status, 403);
 });
 
 test('demo passwords must be unique across all configured accounts', async t => {

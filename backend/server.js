@@ -10,6 +10,7 @@ const createInboxRouter = require('./routes/inbox');
 const ChatManager = require('./utils/chatManager');
 const { createWebSearch } = require('./utils/webSearch');
 const { feedDocument, feedSecurityPolicy } = require('./utils/aeiTechFeed');
+const { adminHandoff } = require('./utils/adminHandoff');
 
 function createApp(options = {}) {
 const env = options.env || process.env;
@@ -44,6 +45,10 @@ function requireStaffView(req, res, next) {
   }
   next();
 }
+function requireAdmin(req, res, next) {
+  if (req.auth.id !== 'owner') return res.status(403).json({ error: 'This view is available only to Admin.', code: 'admin_only' });
+  next();
+}
 
 app.use('/api', pilot.requireAuth);
 app.use('/public', pilot.requireAuth, requireStaffView);
@@ -55,11 +60,20 @@ app.use('/api/files', (req, res, next) => {
 app.use('/api', express.json({ limit: '128kb' }));
 app.get('/api/auth/session', (req, res) => res.json({ user: { id: req.auth.id, label: req.auth.label } }));
 app.post('/api/auth/logout', (req, res) => { pilot.logout(req.auth); res.json({ success: true }); });
+app.get('/api/admin/handoff', requireAdmin, (req, res) => {
+  res.json(adminHandoff({ env, settings: pilot.settings }));
+});
 app.get('/api/feedback', requireStaffView, async (req, res, next) => {
   if (!pilot.settings.storageConfigured) {
     return res.status(503).json({ error: 'The team inbox is unavailable until persistent storage is connected.' });
   }
-  try { const read=new Set((await pilot.privateItems(req.auth.id,'feedback-read')).map(x=>x.id));return res.json({ reports: (await pilot.feedbackReports()).map(report=>({...report,read:read.has(report.id)})) }); }
+  try {
+    const read = new Set((await pilot.privateItems(req.auth.id, 'feedback-read')).map(x => x.id));
+    const reviews = new Map((await pilot.privateItems('owner', 'feedback-review')).map(x => [x.id, x]));
+    return res.json({ reports: (await pilot.feedbackReports()).map(report => ({
+      ...report, read: read.has(report.id), review: reviews.get(report.id) || { status: 'new', note: '' }
+    })) });
+  }
   catch (error) { return next(error); }
 });
 app.get('/api/feedback/status',requireStaffView,async(req,res,next)=>{try{
@@ -70,6 +84,19 @@ app.post('/api/feedback/:id/read',requireStaffView,async(req,res,next)=>{try{
   if(!(await pilot.feedbackReports()).some(item=>item.id===req.params.id)) return res.status(404).json({error:'Report not found.'});
   await pilot.savePrivateItem(req.auth.id,'feedback-read',req.params.id,{readAt:new Date().toISOString()});res.json({read:true});
 }catch(e){next(e);}});
+app.put('/api/feedback/:id/review', requireAdmin, async (req, res, next) => {
+  const { status, note } = req.body || {};
+  if (!['new', 'in_progress', 'resolved'].includes(status) || typeof note !== 'string' || note.length > 2000) {
+    return res.status(400).json({ error: 'Choose a review status and keep the note within 2,000 characters.' });
+  }
+  try {
+    if (!(await pilot.feedbackReports()).some(report => report.id === req.params.id)) return res.status(404).json({ error: 'Report not found.' });
+    const updatedAt = new Date().toISOString();
+    await pilot.savePrivateItem('owner', 'feedback-review', req.params.id, { status, note: note.trim(), updatedAt });
+    await pilot.savePrivateItem(req.auth.id, 'feedback-read', req.params.id, { readAt: updatedAt });
+    res.json({ review: { status, note: note.trim(), updatedAt } });
+  } catch (error) { next(error); }
+});
 app.get('/api/usage', (req, res, next) => req.auth.id === 'tester' ? next() : requireStaffView(req, res, next), async (req, res, next) => {
   try { res.json({ rows: await pilot.rows(req.auth.id), settings: pilot.settings }); }
   catch (error) { next(error); }

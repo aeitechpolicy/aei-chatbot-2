@@ -62,7 +62,15 @@ function createPilot({ env = process.env, now = Date.now, dataDir, storage } = {
   const priceSource = DEFAULT_MODEL.priceSource;
   const accounts = new Map();
   let setupError = null;
-  const configuredAccounts = [
+  // Keep the existing owner ID so Admin retains the former Intern history,
+  // usage ledger and allowances. Legacy variables are a transition fallback;
+  // setting the new Admin password retires all other legacy staff logins.
+  const adminMode = Boolean(env.CHATBOT_ADMIN_PASSWORD);
+  const configuredAccounts = adminMode ? [
+    ['owner', 'Admin', env.CHATBOT_ADMIN_PASSWORD],
+    ['demo1', 'Demo User 1', env.CHATBOT_DEMO_1_PASSWORD],
+    ['demo2', 'Demo User 2', env.CHATBOT_DEMO_2_PASSWORD]
+  ] : [
     ['owner', 'Chatbot Intern', env.CHATBOT_INTERN_PASSWORD],
     ['supervisor', 'Chatbot RA', env.CHATBOT_RA_PASSWORD],
     ['demo', 'Demo User', env.CHATBOT_DEMO_PASSWORD],
@@ -85,8 +93,11 @@ function createPilot({ env = process.env, now = Date.now, dataDir, storage } = {
     const salt = crypto.randomBytes(16);
     accounts.set(id, { id, label, salt, hash: crypto.scryptSync(password, salt, 32) });
   }
-  if (!accounts.has('owner')) setupError = setupError || 'The Chatbot Intern login has not been configured.';
-  if (env.CHATBOT_INTERN_PASSWORD && env.CHATBOT_INTERN_PASSWORD === env.CHATBOT_RA_PASSWORD) {
+  if (!accounts.has('owner')) setupError = setupError || (adminMode ? 'The Admin login has not been configured.' : 'The Chatbot Intern login has not been configured.');
+  if (adminMode && configuredAccounts.some(([id, , password]) => id !== 'owner' && password === env.CHATBOT_ADMIN_PASSWORD)) {
+    setupError = 'The Admin password must differ from both Demo User passwords.';
+  }
+  if (!adminMode && env.CHATBOT_INTERN_PASSWORD && env.CHATBOT_INTERN_PASSWORD === env.CHATBOT_RA_PASSWORD) {
     setupError = 'The two accounts need different passwords.';
   }
   const sessionSecret = crypto.randomBytes(32);
@@ -226,7 +237,7 @@ function createPilot({ env = process.env, now = Date.now, dataDir, storage } = {
       const query = userId === 'owner' ? 'SELECT * FROM usage ORDER BY started_at DESC LIMIT 5000' : 'SELECT * FROM usage WHERE user_id=? ORDER BY started_at DESC LIMIT 5000';
       result = userId === 'owner' ? db.prepare(query).all() : db.prepare(query).all(userId);
     }
-    const labels = { owner: 'Chatbot Intern', supervisor: 'Chatbot RA', demo: 'Demo User', demo1: 'Demo User 1', demo2: 'Demo User 2', tester: 'Model Tester' };
+    const labels = { owner: adminMode ? 'Admin' : 'Chatbot Intern', supervisor: adminMode ? 'Chatbot RA (retired)' : 'Chatbot RA', demo: 'Demo User', demo1: 'Demo User 1', demo2: 'Demo User 2', tester: 'Model Tester' };
     return result.map(row => ({ ...row, account_label: labels[row.user_id] || row.user_id }));
   }
 
@@ -301,7 +312,7 @@ function createPilot({ env = process.env, now = Date.now, dataDir, storage } = {
     logout: user => revokedSessions.set(user.nonce, user.exp),
     close: async () => { if (db) db.close(); if (remote) await remote.close(); },
     chatManager: remote && remote.chatManager,
-    settings: { internUsageCapsDisabled: true, internOutputTokens: INTERN_OUTPUT_TOKENS, model: MODEL, dailyBudget, dailyQuestions, personQuestions, priceSource, storageConfigured, storage: remote ? remote.kind : 'local' },
+    settings: { adminMode, internUsageCapsDisabled: true, internOutputTokens: INTERN_OUTPUT_TOKENS, model: MODEL, dailyBudget, dailyQuestions, personQuestions, priceSource, storageConfigured, storage: remote ? remote.kind : 'local' },
     dataDir: root };
 }
 

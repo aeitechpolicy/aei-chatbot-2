@@ -805,3 +805,36 @@ body[data-theme=dark] .article-workspace ::-webkit-scrollbar-track {background:#
 .question-card textarea {min-height:38px;margin-top:4px;padding:8px}
 .question-card-actions {margin-top:8px}
 @media(max-width:750px){.question-card fieldset{grid-template-columns:1fr}.question-card .clarification-option{padding:8px}}
+
+/* Maintainer handoff and feedback review */
+.admin-handoff { width: min(1100px, 100%); margin: 0 auto; padding: 28px; overflow-y: auto; }
+.admin-handoff-heading { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; }
+.admin-handoff h2 { margin: 0 0 12px; }
+.admin-handoff p, .admin-handoff li { line-height: 1.65; }
+.admin-guide-actions { display: flex; gap: 8px; flex-wrap: wrap; min-width: 180px; }
+.admin-guide-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0; }
+.admin-guide-tabs button { padding: 10px 14px; border-radius: 20px; border: 1px solid #b7c8d3; background: transparent; color: inherit; cursor: pointer; }
+.admin-guide-tabs button[aria-pressed="true"] { background: #164e70; color: white; border-color: #164e70; }
+.admin-guide-block { border: 1px solid #cbd6dd; border-radius: 12px; padding: 20px; margin: 16px 0; }
+.admin-guide-block h4 { font-size: 1.05rem; margin: 0 0 10px; }
+.admin-guide-files { font-size: .88rem; overflow-wrap: anywhere; }
+.admin-guide-link { display: block; margin-top: 10px; }
+.admin-configuration > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.admin-configuration dd { margin: 0; }
+.feedback-filters { display: flex; gap: 16px; flex-wrap: wrap; margin: 20px 0; }
+.feedback-filters label, .feedback-review-controls label, .feedback-copy-fallback { display: grid; gap: 8px; flex: 1; min-width: 180px; }
+.feedback-filters input, .feedback-filters select, .feedback-review-controls select, .feedback-review-controls textarea, .feedback-copy-fallback textarea { padding: 10px; border: 1px solid #b7c8d3; border-radius: 7px; color: inherit; background: transparent; font: inherit; width: 100%; box-sizing: border-box; }
+.feedback-review-controls { display: grid; gap: 14px; border-top: 1px solid #cbd6dd; margin-top: 20px; padding-top: 20px; }
+.feedback-review-controls button { justify-self: start; }
+.feedback-report-actions { margin-top: 14px; }
+@media (max-width: 700px) { .admin-handoff { padding: 16px; } .admin-handoff-heading { flex-direction: column; } }
+@media print {
+  body:has(.admin-handoff) * { visibility: hidden; }
+  body:has(.admin-handoff) .admin-handoff, body:has(.admin-handoff) .admin-handoff * { visibility: visible; }
+  body:has(.admin-handoff) .admin-handoff { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-height: none; overflow: visible; padding: 0; color: black; background: white; }
+  .admin-handoff .admin-guide-section[hidden] { display: block !important; }
+  .admin-handoff .admin-guide-tabs, .admin-handoff .admin-guide-actions { display: none; }
+  .admin-handoff .admin-guide-section { break-before: page; }
+  .admin-handoff .admin-guide-block { border: 0; padding: 0; }
+  .admin-handoff h3, .admin-handoff h4 { break-after: avoid; }
+}
