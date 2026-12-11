@@ -838,3 +838,26 @@ body[data-theme=dark] .article-workspace ::-webkit-scrollbar-track {background:#
   .admin-handoff .admin-guide-block { border: 0; padding: 0; }
   .admin-handoff h3, .admin-handoff h4 { break-after: avoid; }
 }
+
+/* Isolated Admin practice; uses the same paged tour shell as the user demo. */
+.admin-practice-report {display:grid;gap:10px;width:100%;padding:18px;text-align:left;border:1px solid var(--workspace-line,#bccbd5);border-radius:10px;background:var(--workspace-panel,#fff);color:inherit;font:inherit;cursor:pointer}
+.admin-practice-report span {font-size:.9rem;line-height:1.5}
+.admin-practice-field {display:grid;gap:8px;margin:16px 0}
+.admin-practice-field input {font:inherit;padding:10px;border:1px solid var(--workspace-line,#b7c8d3);border-radius:7px;color:inherit;background:transparent}
+.admin-practice-diff,.admin-practice-checks {margin-top:18px;padding:16px;border:1px solid var(--workspace-line,#b7c8d3);border-radius:10px;overflow-wrap:anywhere}
+.admin-practice-workspace code {overflow-wrap:anywhere;font-size:.85rem}
+.admin-practice-notice {margin-top:18px;padding:12px;border-radius:8px;background:#eaf3f9;color:#234f6d;font-size:.9rem;line-height:1.5}
+.admin-practice-workspace .feedback-review-controls {margin-top:10px}
+.admin-practice-dialog .guided-demo-layout {align-items:start}
+body[data-theme=dark] .admin-practice-notice {background:#223b4d;color:#d8e8f3}
+body[data-theme=dark] .admin-practice-dialog .guided-demo-assist {background:#223b4d;color:#d8e8f3}
+body[data-theme=dark] .admin-practice-dialog .guided-demo-coach h3 {color:#d8e8f3}
+body[data-theme=dark] .admin-practice-workspace [data-tour-focus="true"] {box-shadow:0 0 0 999px rgba(18,29,40,.55)}
+@media print {.admin-practice-dialog {display:none!important}}
+
+body[data-theme=dark] .admin-practice-dialog .guided-demo-intro p {color:#c1d1df}
+body[data-theme=dark] .admin-practice-dialog .guided-demo-workspace {background:#142331;color:#e3edf5;border-color:#405869}
+body[data-theme=dark] .admin-practice-dialog .guided-demo-workspace-heading {color:#e3edf5}
+body[data-theme=dark] .admin-practice-dialog .guided-demo-workspace-heading span {color:#bacdda}
+body[data-theme=dark] .admin-practice-dialog :is(.guided-demo-result,.guided-demo-passage) {background:#172c3b;border-color:#405869;color:#e3edf5}
+body[data-theme=dark] .admin-practice-dialog :is(.guided-demo-result,.guided-demo-passage) :is(p,h4) {color:#d8e8f3}

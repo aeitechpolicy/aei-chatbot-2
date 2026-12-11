@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { API_BASE_URL, apiFetch } from '../utils/api';
+import AdminWalkthrough from './AdminWalkthrough';
 
 function guideText(guide) {
   return [guide.title, `Updated ${guide.updatedAt}`, guide.summary,
@@ -22,6 +23,7 @@ export default function AdminHandoff({ onOpenFeedback }) {
   const [guide, setGuide] = useState(null);
   const [active, setActive] = useState('start');
   const [error, setError] = useState('');
+  const [practiceOpen, setPracticeOpen] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     apiFetch(`${API_BASE_URL}/api/admin/handoff`, { signal: controller.signal })
@@ -45,6 +47,7 @@ export default function AdminHandoff({ onOpenFeedback }) {
     <header className="admin-handoff-heading">
       <div><p className="eyebrow">MAINTAINER HANDOFF</p><h2>{guide.title}</h2><p>{guide.summary}</p><p className="source-metadata">Documentation checked {guide.updatedAt}. Configuration checks do not verify provider balance or service availability.</p></div>
       <div className="admin-guide-actions">
+        <button type="button" className="research-primary" onClick={() => setPracticeOpen(true)}>Start Admin walkthrough</button>
         <button type="button" className="research-secondary" onClick={onOpenFeedback}>Open feedback inbox</button>
         <button type="button" className="research-secondary" onClick={() => downloadGuide()}>Download guide</button>
         <button type="button" className="research-secondary" onClick={() => window.print()}>Print guide</button>
@@ -56,7 +59,8 @@ export default function AdminHandoff({ onOpenFeedback }) {
     </nav>
     {guide.sections.map(section => <section className="admin-guide-section" key={section.id} hidden={active !== section.id}>
       <h3>{section.title}</h3>
-      {section.blocks.map(block => <article key={block.heading} className="admin-guide-block"><h4>{block.heading}</h4>{block.text && <p>{block.text}</p>}{block.steps && <ol>{block.steps.map(step => <li key={step}>{step}</li>)}</ol>}{block.files && <p className="admin-guide-files">Relevant files: {block.files.map((file, i) => <React.Fragment key={file}>{i > 0 && ', '}<code>{file}</code></React.Fragment>)}</p>}{block.links?.map(link => <a className="admin-guide-link" key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</article>)}
+      {section.id === 'sample-walkthrough' && <article className="admin-guide-block"><h4>Try the maintenance process</h4><p>Open a fictional report, record the investigation, verify a source, preview a correction, review practice checks and resolve the report after a simulated release. Highlighted controls show the next action. Each step stays open until Next is selected.</p><button type="button" className="research-primary" onClick={() => setPracticeOpen(true)}>Start guided practice</button></article>}
+      <div hidden={section.id === 'sample-walkthrough'}>{section.blocks.map(block => <article key={block.heading} className="admin-guide-block"><h4>{block.heading}</h4>{block.text && <p>{block.text}</p>}{block.steps && <ol>{block.steps.map(step => <li key={step}>{step}</li>)}</ol>}{block.files && <p className="admin-guide-files">Relevant files: {block.files.map((file, i) => <React.Fragment key={file}>{i > 0 && ', '}<code>{file}</code></React.Fragment>)}</p>}{block.links?.map(link => <a className="admin-guide-link" key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</article>)}</div>
       {section.id === 'start' && <article className="admin-guide-block"><h4>Configuration checks</h4><dl className="admin-configuration">
         {[['New Admin password', config.adminPasswordConfigured], ['Database connection setting', config.databaseConfigured], ['Model API key', config.modelKeyConfigured], ['Web-search API key', config.webSearchKeyConfigured]].map(([label, ready]) => <div key={label}><dt>{label}</dt><dd>{ready ? 'Configured' : 'Not configured'}</dd></div>)}
       </dl><p>Only configuration presence is shown. No password, key or connection string is returned.</p></article>}
@@ -66,5 +70,6 @@ export default function AdminHandoff({ onOpenFeedback }) {
       <h3>Change record</h3><p>Verified merged releases are separate from this prepared handoff update. Earlier inherited work is identified as background. Merging a change is distinct from verifying its deployment.</p>
       {guide.changes.map(change => <article className="admin-guide-block" key={change.id}><p className="source-metadata">{change.date} — {change.status}</p><h4>{change.title}</h4><p>{change.summary}</p>{change.files?.length > 0 && <p className="admin-guide-files">Implementation: {change.files.join(', ')}</p>}{change.url && <a href={change.url} target="_blank" rel="noopener noreferrer">Open the recorded change</a>}</article>)}
     </section>
+    {practiceOpen && <AdminWalkthrough onClose={() => setPracticeOpen(false)} onOpenFeedback={onOpenFeedback} />}
   </main>;
 }
