@@ -189,6 +189,77 @@
       ]
     },
     {
+      "id": "sample-walkthrough",
+      "title": "Sample walkthrough",
+      "blocks": [
+        {
+          "heading": "From a report to a verified correction",
+          "text": "A fictional example of the maintenance process. No real reader conversation or publication is used. Reading this walkthrough creates no report, changes no records and makes no AI or web-search request."
+        },
+        {
+          "heading": "The sample problem",
+          "text": "A reader reports: “Sample Article A shows May 12, 2026 in Article Search, but the publication header shows May 14, 2026.” The title, dates and report are invented for this exercise. The objective is to correct the source date without changing the article’s meaning, account access or answer model."
+        },
+        {
+          "heading": "1. Review the submitted report",
+          "steps": [
+            "Open Feedback inbox and filter Needs review. In a real case, read the selected source or answer submitted with the report and the reader’s explanation.",
+            "Identify the problem as a possible metadata issue. An incorrect displayed date does not, by itself, mean the model or the entire answer is wrong.",
+            "Set the report to In progress. Example review note: “Check publication date against the original article header; confirm which saved source is affected.”"
+          ],
+          "files": [
+            "frontend/src/components/FeedbackInbox.js"
+          ]
+        },
+        {
+          "heading": "2. Verify the original source",
+          "steps": [
+            "Open the source’s AEI link and confirm the title and primary byline match the saved item.",
+            "Read the publication date in the main article header. Distinguish publication dates from update dates, event dates and dates on related-article cards.",
+            "For this fictional exercise, assume the primary header confirms May 14. In a real case, if the original page cannot be verified, keep the issue open and record the uncertainty instead of guessing."
+          ]
+        },
+        {
+          "heading": "3. Locate the cause",
+          "text": "The source card displays stored metadata. Locate the record for the affected scholar/file in backend/articleMetadata.json and inspect its date and URL. Check the matching saved source and catalog if they contain conflicting information. This is a source correction; changing the model’s answer instructions would not repair the stored date.",
+          "files": [
+            "backend/articleMetadata.json",
+            "backend/knowledge_base/<Scholar>/<file>.txt",
+            "backend/scripts/import-aei-publications.js"
+          ]
+        },
+        {
+          "heading": "4. Prepare a small correction",
+          "steps": [
+            "Create a branch from the latest main. Correct only the verified metadata for the affected item; retain the exact source identity, URL and text.",
+            "If the importer is assigning the wrong date repeatedly, investigate its primary-header extraction and metadata protections rather than patching every generated answer. Rebuild derived data only where the correction requires it.",
+            "Review the diff and run the checks appropriate to the change. The exact setup and commands remain in Technical reference. Do not copy private report text or user chats into public tests, commit messages or pull requests."
+          ]
+        },
+        {
+          "heading": "5. Publish and check the result",
+          "steps": [
+            "Open a pull request explaining the incorrect displayed date, the verified correction and the checks performed.",
+            "After review and merge, confirm the backend deployment is live for the intended revision. If website code also changed, verify its deployment too. A merged pull request alone is not proof of a live correction.",
+            "In Article Search, find the affected item again. Confirm the corrected date, unchanged title/byline and working AEI link. Saved Article Search does not require an AI answer. Check a generated answer only if the issue also affected answer behavior."
+          ]
+        },
+        {
+          "heading": "6. Close the loop",
+          "text": "Add the verified revision and test result to the Admin review note, then mark Resolved. Example: “Primary header verified; source date corrected. Article Search shows the expected date after deployment. Revision: [actual commit].” The original report remains available. Changing the review status alone does not edit a source or publish a fix."
+        },
+        {
+          "heading": "Apply the same process to other reports",
+          "text": "Wrong publication selected: inspect retrieval. Correct sources but confusing answer: inspect answer instructions. A quotation or source-reference problem: inspect evidence and validation. A broken button: inspect the frontend. In every case, verify the cause, make a small change, test the result and record the release before closing the report. Practice with invented material locally; do not add test reports to the live inbox.",
+          "files": [
+            "backend/utils/research.js",
+            "backend/utils/sourceContext.js",
+            "frontend/src/components/MessageList.js"
+          ]
+        }
+      ]
+    },
+    {
       "id": "library",
       "title": "Library upkeep",
       "blocks": [
